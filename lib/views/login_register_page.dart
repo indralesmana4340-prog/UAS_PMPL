@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 
+// Satu halaman untuk pendaftaran dan login dengan Firebase Authentication.
 class LoginRegisterPage extends StatefulWidget {
   const LoginRegisterPage({super.key});
 
@@ -12,10 +13,12 @@ class LoginRegisterPage extends StatefulWidget {
 }
 
 class _LoginRegisterPageState extends State<LoginRegisterPage> {
+  // Form key menjalankan validasi; controller menyimpan nilai input pengguna.
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  // Mode dan flag ini mengatur field, tombol, serta indikator proses.
   bool _isRegister = false;
   bool _isSubmitting = false;
   bool _obscurePassword = true;
@@ -23,12 +26,14 @@ class _LoginRegisterPageState extends State<LoginRegisterPage> {
 
   @override
   void dispose() {
+    // Lepas controller agar tidak menyisakan resource setelah halaman ditutup.
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
+  // Beralih antara login dan daftar sambil membersihkan konfirmasi password.
   void _toggleMode() {
     setState(() {
       _isRegister = !_isRegister;
@@ -38,6 +43,7 @@ class _LoginRegisterPageState extends State<LoginRegisterPage> {
     });
   }
 
+  // Validasi input lalu jalankan aksi login atau pendaftaran melalui Provider.
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -45,17 +51,20 @@ class _LoginRegisterPageState extends State<LoginRegisterPage> {
     try {
       final authProvider = context.read<AuthProvider>();
       if (_isRegister) {
+        // Akun baru dibuat dengan email dan password.
         await authProvider.register(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
       } else {
+        // Akun yang sudah terdaftar masuk ke sesi Firebase.
         await authProvider.login(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
       }
     } on FirebaseAuthException catch (exception) {
+      // Tampilkan pesan resmi Firebase, misalnya email/password tidak valid.
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(exception.message ?? 'Autentikasi gagal.')),
@@ -72,6 +81,7 @@ class _LoginRegisterPageState extends State<LoginRegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Label tombol dan teks halaman berubah sesuai mode login/pendaftaran.
     final action = _isRegister ? 'Daftar' : 'Login';
     final colorScheme = Theme.of(context).colorScheme;
     const fieldBorder = OutlineInputBorder(

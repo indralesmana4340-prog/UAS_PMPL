@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-//operasional CRUD untuk data buku di Firestore
+
+// Representasi satu buku perpustakaan yang disimpan dan dibaca dari Firestore.
 class BookModel {
   const BookModel({
-    //atribut buku 
     required this.id,
     required this.title,
     required this.author,
@@ -18,6 +18,7 @@ class BookModel {
   final String borrower;
   final DateTime? borrowedAt;
 
+  // Membentuk model dari dokumen Firestore; id dokumen diterima terpisah dari field.
   factory BookModel.fromMap(String id, Map<String, dynamic> data) {
     return BookModel(
       id: id,
@@ -33,6 +34,7 @@ class BookModel {
     );
   }
 
+  // Mengubah model ke Map agar dapat disimpan atau diperbarui di Firestore.
   Map<String, dynamic> toMap() => {
     'title': title,
     'author': author,

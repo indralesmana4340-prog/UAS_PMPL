@@ -5,6 +5,7 @@ import '../models/api_book_model.dart';
 import '../providers/api_book_provider.dart';
 import 'detail_api_page.dart';
 
+// Menampilkan katalog Open Library: status request, daftar buku, dan refresh.
 class ListApiPage extends StatefulWidget {
   const ListApiPage({super.key});
 

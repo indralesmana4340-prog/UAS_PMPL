@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/api_book_model.dart';
 
+// Menampilkan metadata buku API yang dipilih dari katalog referensi.
 class DetailApiPage extends StatelessWidget {
   // Halaman menerima buku yang dipilih serta tag Hero dari kartu katalog.
   const DetailApiPage({required this.book, required this.heroTag, super.key});

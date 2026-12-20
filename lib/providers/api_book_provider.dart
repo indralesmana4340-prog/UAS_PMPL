@@ -3,13 +3,13 @@ import 'package:flutter/foundation.dart';
 import '../models/api_book_model.dart';
 import '../services/api_service.dart';
 
-enum ViewState { loading, loaded, error, empty }
 // loading: UI menampilkan indikator saat permintaan berjalan.
 // loaded: UI menampilkan daftar buku yang berhasil diterima.
 // error: UI menampilkan pesan gagal dan menyediakan aksi coba lagi.
 // empty: UI memberi tahu pengguna bahwa tidak ada buku untuk ditampilkan.
+enum ViewState { loading, loaded, error, empty }
 
-// Mengelola data katalog dan memberi tahu UI ketika data atau state berubah.
+// Menyimpan hasil katalog API dan memberi tahu UI setiap kali proses/data berubah.
 class ApiBookProvider extends ChangeNotifier {
   // ApiService dapat diganti saat pengujian; aplikasi biasa memakai ApiService baru.
   ApiBookProvider({ApiService? apiService})

@@ -1,4 +1,4 @@
-// Bentuk data buku API yang dipakai oleh halaman katalog dan detail.
+// Model untuk menyimpan bagian respons Open Library yang dipakai oleh UI.
 class ApiBookModel {
   const ApiBookModel({
     required this.title,
@@ -8,7 +8,7 @@ class ApiBookModel {
     this.description,
   });
 
-  // Data yang diambil dari Open Library; sebagian informasi bisa tidak tersedia.
+  // Informasi API; field tertentu nullable karena tidak semua buku punya data lengkap.
   final String title;
   final List<String> authors;
   final String? workKey;

@@ -7,11 +7,10 @@ import 'package:flutter/foundation.dart';
 import '../models/book_model.dart';
 import '../services/firestore_service.dart';
 
-//Provider ini menerapkan pola ViewState. Statusnya berubah dari loading saat mengambil stream,
-// menjadi loaded saat ada data, empty jika dokumen kosong, atau error jika terjadi kegagalan.
-// Di akhir class, subscription stream di-dispose secara tepat
+// Status proses pemuatan koleksi buku yang digunakan untuk menentukan tampilan UI.
 enum BookViewState { loading, loaded, error }
 
+// Menghubungkan data Firestore dengan UI dan menjaga stream sesuai akun yang aktif.
 class BookProvider extends ChangeNotifier {
   BookProvider({
     FirebaseFirestore? firestore,
@@ -20,6 +19,7 @@ class BookProvider extends ChangeNotifier {
   }) : _firestoreService =
            firestoreService ?? FirestoreService(firestore: firestore),
        _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance {
+    // Bersihkan data saat logout dan mulai mendengarkan koleksi saat pengguna masuk.
     _authSubscription = _firebaseAuth.authStateChanges().listen(
       (user) {
         if (user == null) {
@@ -40,14 +40,13 @@ class BookProvider extends ChangeNotifier {
 
   final FirestoreService _firestoreService;
   final FirebaseAuth _firebaseAuth;
+  // Subscription disimpan agar bisa dibatalkan saat akun berubah atau provider ditutup.
   StreamSubscription<User?>? _authSubscription;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _subscription;
   bool _isDisposed = false;
   int _streamGeneration = 0;
   String? _activeUserId;
-  //menggunakan query Firestore snapshots()
-  //Proses pengurutan (sorting) dilakukan manual di
-  //sisi client Dart menggunakan method .sort pada list buku berdasarkan borrowedAt
+  // Data dan status yang dibaca halaman beranda melalui Provider.
   List<BookModel> books = [];
   BookViewState state = BookViewState.loading;
   Object? error;
@@ -64,6 +63,7 @@ class BookProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Mengambil snapshot Firestore secara real-time dan mengubah dokumen menjadi model.
   void fetchBooksStream() {
     if (_firebaseAuth.currentUser == null) {
       clearData();
@@ -84,6 +84,7 @@ class BookProvider extends ChangeNotifier {
 
     _subscription = _firestoreService.getBooksStream().listen(
       (snapshot) {
+        // Abaikan hasil lama jika sesi atau stream telah berganti.
         if (_isDisposed || generation != _streamGeneration) return;
         books = sortBooksByBorrowedAt(
           snapshot.docs.map(
@@ -103,6 +104,7 @@ class BookProvider extends ChangeNotifier {
     );
   }
 
+  // Meneruskan operasi CRUD ke service khusus Firestore.
   Future<void> addBook(BookModel book) async {
     await _firestoreService.addBook(book);
   }
@@ -115,6 +117,7 @@ class BookProvider extends ChangeNotifier {
     await _firestoreService.deleteBook(id);
   }
 
+  // Batalkan seluruh subscription agar tidak ada listener setelah halaman ditutup.
   @override
   void dispose() {
     _isDisposed = true;
@@ -124,6 +127,7 @@ class BookProvider extends ChangeNotifier {
   }
 }
 
+// Urutkan tanggal peminjaman dari yang terlama; buku tanpa tanggal diletakkan terakhir.
 List<BookModel> sortBooksByBorrowedAt(Iterable<BookModel> books) {
   final sortedBooks = books.toList();
   sortedBooks.sort((first, second) {

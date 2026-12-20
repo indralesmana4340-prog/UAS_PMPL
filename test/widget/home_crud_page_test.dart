@@ -4,12 +4,38 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:perpustakaan_mini/models/book_model.dart';
+import 'package:perpustakaan_mini/models/api_book_model.dart';
+import 'package:perpustakaan_mini/providers/api_book_provider.dart';
 import 'package:perpustakaan_mini/providers/book_provider.dart';
+import 'package:perpustakaan_mini/services/api_service.dart';
 import 'package:perpustakaan_mini/services/firestore_service.dart';
 import 'package:perpustakaan_mini/views/home_crud_page.dart';
 
 void main() {
-  testWidgets('scrolls filter actions and expands book details on icon tap', (
+  testWidgets('opens the API catalog from the home page', (tester) async {
+    final bookProvider = _loadedBookProvider();
+    final apiBookProvider = ApiBookProvider(apiService: _EmptyApiService());
+    addTearDown(bookProvider.dispose);
+    addTearDown(apiBookProvider.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<BookProvider>.value(value: bookProvider),
+          ChangeNotifierProvider<ApiBookProvider>.value(value: apiBookProvider),
+        ],
+        child: const MaterialApp(home: HomeCrudPage()),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Katalog Referensi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Katalog Referensi'), findsOneWidget);
+    expect(find.text('Belum ada buku untuk ditampilkan.'), findsOneWidget);
+  });
+
+  testWidgets('scrolls filters and opens a Hero detail page on icon tap', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 800);
@@ -55,18 +81,20 @@ void main() {
     expect(find.textContaining('Penulis: Penulis Kucing'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('book-icon-kucing')));
     await tester.pumpAndSettle();
-    final iconContainer = tester.widget<AnimatedContainer>(
-      find.byKey(const ValueKey('book-icon-container-kucing')),
+    expect(find.text('Detail Buku'), findsOneWidget);
+    expect(find.text('Penulis: Penulis Kucing'), findsOneWidget);
+    final hero = tester.widget<Hero>(find.byType(Hero));
+    expect(hero.tag, 'book-icon-kucing');
+    expect(
+      tester.getSize(
+        find.byKey(const ValueKey('book-detail-icon-container-kucing')),
+      ),
+      const Size(180, 180),
     );
-    expect(iconContainer.constraints?.maxWidth, 64);
-    expect(iconContainer.constraints?.maxHeight, 64);
-    expect(iconContainer.duration, const Duration(milliseconds: 350));
-    expect(iconContainer.curve, Curves.easeOutBack);
-    expect(find.textContaining('Penulis: Penulis Kucing'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('book-icon-kucing')));
+    await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.textContaining('Penulis: Penulis Kucing'), findsNothing);
+    expect(find.text('Kucing'), findsOneWidget);
   });
 
   testWidgets('shows battery percentage returned by the native channel', (
@@ -256,6 +284,11 @@ class _FakeFirestoreService implements FirestoreService {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _EmptyApiService extends ApiService {
+  @override
+  Future<List<ApiBookModel>> fetchBooks() async => [];
 }
 
 class _FakeFirebaseAuth implements FirebaseAuth {
