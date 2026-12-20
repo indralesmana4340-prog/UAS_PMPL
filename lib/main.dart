@@ -24,6 +24,7 @@ class PerpustakaanMiniApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         ChangeNotifierProvider<BookProvider>(create: (_) => BookProvider()),
+        // Membuat ApiBookProvider agar halaman katalog dapat mengakses state API.
         ChangeNotifierProvider<ApiBookProvider>(
           create: (_) => ApiBookProvider(),
         ),
@@ -71,4 +72,15 @@ class AuthGate extends StatelessWidget {
       },
     );
   }
+//perbedaan antara Future dan Stream yang diimplementasikan pada proyek
+
+  //Future digunakan untuk menangani proses asynchronous yang mengembalikan satu nilai tunggal di masa depan.
+  //Implementasinya ada pada api_service.dart menggunakan Dio.get(). 
+  //Saat aplikasi meminta data katalog referensi dari API publik, 
+  //aplikasi melakukan satu kali request, menunggu respon, menerima datanya, lalu proses selesai
+
+  //Stream digunakan untuk menangani aliran data yang masuk secara terus-menerus (real-time) dari waktu ke waktu.
+  //Implementasinya ada pada snapshots() Firestore di firestore_service.dart serta authStateChanges() di 
+  //auth_provider.dart. Ketika ada perubahan data buku di Firestore atau perubahan status login pengguna, 
+  //Stream akan memancarkan data terbaru secara otomatis ke UI tanpa perlu dipanggil ulang
 }

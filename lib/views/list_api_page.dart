@@ -16,30 +16,34 @@ class _ListApiPageState extends State<ListApiPage> {
   @override
   void initState() {
     super.initState();
+    // Ambil katalog setelah halaman selesai dibuat agar Provider dapat diakses.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<ApiBookProvider>().fetchApiBooks();
     });
   }
 
-  Future<void> _openDetails(ApiBookModel book) {
+  // Buka detail sambil meneruskan data buku dan tag untuk memasangkan animasi Hero.
+  Future<void> _openDetails(ApiBookModel book, String heroTag) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => DetailApiPage(book: book),
+        builder: (_) => DetailApiPage(book: book, heroTag: heroTag),
       ),
     );
   }
 
-//
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Katalog Referensi')),
+      // Consumer membangun ulang tampilan ketika state Provider berubah.
       body: Consumer<ApiBookProvider>(
         builder: (context, provider, _) {
           switch (provider.state) {
             case ViewState.loading:
+              // Indikator bahwa permintaan data API sedang berlangsung.
               return const Center(child: CircularProgressIndicator());
             case ViewState.error:
+              // Tampilkan error dan sediakan cara untuk mengulangi permintaan API.
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -64,6 +68,7 @@ class _ListApiPageState extends State<ListApiPage> {
                 ),
               );
             case ViewState.empty:
+              // Berbeda dari error: permintaan berhasil, tetapi hasilnya tidak berisi buku.
               return const Center(
                 child: Text('Belum ada buku untuk ditampilkan.'),
               );
@@ -73,8 +78,10 @@ class _ListApiPageState extends State<ListApiPage> {
                   child: Text('Belum ada buku untuk ditampilkan.'),
                 );
               }
+              // Tarik ke bawah untuk mengambil ulang data katalog dari API.
               return RefreshIndicator(
                 onRefresh: provider.fetchApiBooks,
+                // GridView.builder membuat kartu sesuai jumlah data yang diterima.
                 child: GridView.builder(
                   padding: const EdgeInsets.all(16),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -86,9 +93,13 @@ class _ListApiPageState extends State<ListApiPage> {
                   itemCount: provider.books.length,
                   itemBuilder: (context, index) {
                     final book = provider.books[index];
+                    // Tag unik ini dipakai Hero pada kartu dan halaman detail.
+                    final heroTag =
+                        'api-book-cover-${book.workKey ?? 'unknown'}-$index';
                     return _ApiBookCard(
                       book: book,
-                      onTap: () => _openDetails(book),
+                      heroTag: heroTag,
+                      onTap: () => _openDetails(book, heroTag),
                     );
                   },
                 ),
@@ -101,32 +112,45 @@ class _ListApiPageState extends State<ListApiPage> {
 }
 
 class _ApiBookCard extends StatelessWidget {
-  const _ApiBookCard({required this.book, required this.onTap});
+  // Menerima data buku, tag animasi, dan aksi yang dijalankan ketika kartu ditekan.
+  const _ApiBookCard({
+    required this.book,
+    required this.heroTag,
+    required this.onTap,
+  });
 
   final ApiBookModel book;
+  final String heroTag;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    // Gabungkan nama penulis atau tampilkan teks pengganti jika daftar kosong.
     final authors = book.authors.isEmpty
         ? 'Penulis tidak diketahui'
         : book.authors.join(', ');
 
     return Card(
       clipBehavior: Clip.antiAlias,
+      // InkWell memberi efek sentuh dan menjalankan aksi buka detail.
       child: InkWell(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: book.coverUrl == null
-                  ? const _CoverPlaceholder()
-                  : Image.network(
-                      book.coverUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const _CoverPlaceholder(),
-                    ),
+              child: Hero(
+                // Tag yang sama di DetailApiPage menghubungkan transisi sampul.
+                tag: heroTag,
+                // Gunakan placeholder bila sampul tidak tersedia atau gagal dimuat.
+                child: book.coverUrl == null
+                    ? const _CoverPlaceholder()
+                    : Image.network(
+                        book.coverUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const _CoverPlaceholder(),
+                      ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(12),

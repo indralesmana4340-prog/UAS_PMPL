@@ -23,6 +23,25 @@
           "other_platform_oauth_client": []
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:147171745681:android:b08e6fdda2022b6911c430",
+        "android_client_info": {
+          "package_name": "id.ac.atmaluhur.perpustakaanmini.nim2411500034"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAl5Cc0dTnd5QCpAUrXFoXI7eGIHxaZ5w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ],
   "configuration_version": "1"

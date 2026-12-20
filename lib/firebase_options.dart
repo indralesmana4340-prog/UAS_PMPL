@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBAl5Cc0dTnd5QCpAUrXFoXI7eGIHxaZ5w',
-    appId: '1:147171745681:android:eea3df48f6de192611c430',
+    appId: '1:147171745681:android:b08e6fdda2022b6911c430',
     messagingSenderId: '147171745681',
     projectId: 'perpustakaan-mini-9ac46',
     storageBucket: 'perpustakaan-mini-9ac46.firebasestorage.app',

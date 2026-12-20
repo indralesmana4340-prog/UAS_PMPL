@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import '../models/api_book_model.dart';
 
 class DetailApiPage extends StatelessWidget {
-  const DetailApiPage({required this.book, super.key});
+  // Halaman menerima buku yang dipilih serta tag Hero dari kartu katalog.
+  const DetailApiPage({required this.book, required this.heroTag, super.key});
 
   final ApiBookModel book;
+  final String heroTag;
 
   @override
   Widget build(BuildContext context) {
+    // Tampilkan teks pengganti jika API tidak menyediakan penulis.
     final authors = book.authors.isEmpty
         ? 'Penulis tidak diketahui'
         : book.authors.join(', ');
@@ -16,6 +19,7 @@ class DetailApiPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Buku')),
+      // ListView membuat isi detail tetap dapat digulir pada layar kecil.
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -25,14 +29,18 @@ class DetailApiPage extends StatelessWidget {
               child: SizedBox(
                 width: 200,
                 height: 280,
-                child: book.coverUrl == null
-                    ? const _DetailCoverPlaceholder()
-                    : Image.network(
-                        book.coverUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            const _DetailCoverPlaceholder(),
-                      ),
+                child: Hero(
+                  // Tag harus sama dengan Hero pada kartu untuk menganimasikan sampul.
+                  tag: heroTag,
+                  child: book.coverUrl == null
+                      ? const _DetailCoverPlaceholder()
+                      : Image.network(
+                          book.coverUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const _DetailCoverPlaceholder(),
+                        ),
+                ),
               ),
             ),
           ),
@@ -51,6 +59,7 @@ class DetailApiPage extends StatelessWidget {
           const SizedBox(height: 24),
           Text('Deskripsi', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
+          // Gunakan pesan pengganti jika deskripsi tidak ada atau hanya berisi spasi.
           Text(
             description == null || description.isEmpty
                 ? 'Deskripsi belum tersedia.'
@@ -63,6 +72,7 @@ class DetailApiPage extends StatelessWidget {
   }
 }
 
+// Pengganti visual jika buku tidak memiliki sampul atau gambar gagal dimuat.
 class _DetailCoverPlaceholder extends StatelessWidget {
   const _DetailCoverPlaceholder();
 

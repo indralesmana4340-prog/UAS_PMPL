@@ -85,19 +85,11 @@ class BookProvider extends ChangeNotifier {
     _subscription = _firestoreService.getBooksStream().listen(
       (snapshot) {
         if (_isDisposed || generation != _streamGeneration) return;
-        final loadedBooks = snapshot.docs
-            .map((document) => BookModel.fromMap(document.id, document.data()))
-            .toList();
-        loadedBooks.sort((first, second) {
-          final firstBorrowedAt = first.borrowedAt;
-          final secondBorrowedAt = second.borrowedAt;
-          if (firstBorrowedAt == null) {
-            return secondBorrowedAt == null ? 0 : 1;
-          }
-          if (secondBorrowedAt == null) return -1;
-          return firstBorrowedAt.compareTo(secondBorrowedAt);
-        });
-        books = loadedBooks;
+        books = sortBooksByBorrowedAt(
+          snapshot.docs.map(
+            (document) => BookModel.fromMap(document.id, document.data()),
+          ),
+        );
         state = BookViewState.loaded;
         error = null;
         notifyListeners();
@@ -130,4 +122,18 @@ class BookProvider extends ChangeNotifier {
     _subscription?.cancel();
     super.dispose();
   }
+}
+
+List<BookModel> sortBooksByBorrowedAt(Iterable<BookModel> books) {
+  final sortedBooks = books.toList();
+  sortedBooks.sort((first, second) {
+    final firstBorrowedAt = first.borrowedAt;
+    final secondBorrowedAt = second.borrowedAt;
+    if (firstBorrowedAt == null) {
+      return secondBorrowedAt == null ? 0 : 1;
+    }
+    if (secondBorrowedAt == null) return -1;
+    return firstBorrowedAt.compareTo(secondBorrowedAt);
+  });
+  return sortedBooks;
 }
